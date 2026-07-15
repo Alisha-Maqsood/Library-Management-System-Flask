@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Add Book{% endblock %}
+{% block content %}
+<h3>Add Book</h3>
+<form method="post">
+  <div class="mb-3">
+    <label class="form-label">Title</label>
+    <input class="form-control" name="title" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Author</label>
+    <input class="form-control" name="author" required>
+  </div>
+  <div class="mb-3">
+    <label class="form-label">ISBN</label>
+    <input class="form-control" name="isbn">
+  </div>
+  <div class="mb-3">
+    <label class="form-label">Copies</label>
+    <input type="number" min="1" class="form-control" name="copies" value="1">
+  </div>
+  <button class="btn btn-primary">Add</button>
+  <a class="btn btn-link" href="{{ url_for('books_bp.books') }}">Cancel</a>
+</form>
+
+{% endblock %}
