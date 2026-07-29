@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% block title %}Reserve Book{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Reservations</h3>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newReserveModal">New Reservation</button>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover" id="reservationsTable">
+        <thead>
+          <tr>
+            <th>Book</th>
+            <th>Member</th>
+            <th>Reserved At</th>
+            <th>Fulfilled</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in reservations %}
+          <tr>
+            <td>{{ r.book.title }}</td>
+            <td>{{ r.member.name }}</td>
+            <td>{{ r.reserved_at.strftime('%Y-%m-%d') }}</td>
+            <td>{% if r.fulfilled %}<span class="badge bg-success">Yes</span>{% else %}<span class="badge bg-secondary">No</span>{% endif %}</td>
+            <td class="text-end">
+              {% if not r.fulfilled %}
+              <form method="post" action="{{ url_for('issue_bp.reserve_book') }}" style="display:inline-block;">
+                <input type="hidden" name="book_id" value="{{ r.book.id }}">
+                <input type="hidden" name="member_id" value="{{ r.member.id }}">
+                <button class="btn btn-sm btn-outline-success">Fulfill</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- New Reservation Modal -->
+<div class="modal fade" id="newReserveModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">New Reservation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post" action="{{ url_for('issue_bp.reserve_book') }}">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label">Book</label>
+              <select class="form-select" name="book_id" required>
+                {% for book in books %}
+                <option value="{{ book.id }}">{{ book.title }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Member</label>
+              <select class="form-select" name="member_id" required>
+                {% for m in members %}
+                <option value="{{ m.id }}">{{ m.name }} — {{ m.email or '' }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary">Reserve</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% block title %}Books{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Books</h3>
+  <div>
+    <a class="btn btn-success me-2" href="{{ url_for('books_bp.add_book') }}"><i class="bi bi-plus-lg"></i> Add Book</a>
+    <button class="btn btn-outline-secondary" id="refreshBooks">Refresh</button>
+  </div>
+</div>
+
+<div class="table-responsive">
+  <table id="booksTable" class="table table-striped datatable" style="width:100%">
+    <thead>
+      <tr>
+        <th>Title</th>
+        <th>Author</th>
+        <th>ISBN</th>
+        <th>Available</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+</div>
+
+<!-- Edit Modal -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Edit Book</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form id="editForm" method="post">
+        <div class="modal-body">
+          <input type="hidden" name="book_id" id="edit_book_id">
+          <div class="mb-3">
+            <label class="form-label">Title</label>
+            <input class="form-control" name="title" id="edit_title" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Author</label>
+            <input class="form-control" name="author" id="edit_author" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">ISBN</label>
+            <input class="form-control" name="isbn" id="edit_isbn">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Copies</label>
+            <input type="number" min="1" class="form-control" name="copies" id="edit_copies">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary" id="saveEdit">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+
+{% endblock %}

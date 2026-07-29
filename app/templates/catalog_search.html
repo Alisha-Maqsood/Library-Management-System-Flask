@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% block title %}Catalog Search{% endblock %}
+{% block content %}
+<h3>Catalog Search</h3>
+<form class="mb-3" method="get" action="{{ url_for('books_bp.catalog_search') }}">
+  <div class="input-group">
+    <input class="form-control" name="q" placeholder="Search by title, author or ISBN" value="{{ request.args.get('q','') }}">
+    <button class="btn btn-outline-secondary">Search</button>
+  </div>
+</form>
+
+{% if results %}
+  <div class="list-group">
+    {% for b in results %}
+    <div class="list-group-item">
+      <h5 class="mb-1">{{ b.title }}</h5>
+      <p class="mb-1">{{ b.author }} — ISBN: {{ b.isbn }}</p>
+      <small>Available: {{ b.copies_available }}</small>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <p>No results. Try a different query.</p>
+{% endif %}
+
+{% endblock %}

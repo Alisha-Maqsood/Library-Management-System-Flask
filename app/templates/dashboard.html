@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="d-flex mt-4 mb-4 gap-2">
+  <a class="btn btn-primary flex-grow-1" href="{{ url_for('books_bp.books') }}">Manage Books</a>
+  <a class="btn btn-secondary flex-grow-1" href="{{ url_for('members_bp.members') }}">Manage Members</a>
+</div>
+<div class="row">
+  <div class="col-md-4 mb-3">
+    <div class="card text-white bg-success">
+      <div class="card-body">
+        <h5 class="card-title">Books</h5>
+        <p class="card-text display-6">{{ books_count }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="card text-white bg-info">
+      <div class="card-body">
+        <h5 class="card-title">Members</h5>
+        <p class="card-text display-6">{{ members_count }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="card text-white bg-warning">
+      <div class="card-body">
+        <h5 class="card-title">Active Issues</h5>
+        <p class="card-text display-6">{{ active_issues }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row mt-4">
+  <div class="col-md-6 mb-3">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Returns & Reservations (last 6 months)</h5>
+        <canvas id="returnsChart" height="150"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 mb-3">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Fines Collected (last 6 months)</h5>
+        <canvas id="finesChart" height="150"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let returnsChartInstance;
+  let finesChartInstance;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    fetch('/api/dashboard/charts')
+      .then(r => r.json())
+      .then(data => {
+        const ctx1 = document.getElementById('returnsChart');
+        if (ctx1) {
+          if (returnsChartInstance) returnsChartInstance.destroy();
+          returnsChartInstance = new Chart(ctx1, {
+            type: 'bar',
+            data: {
+              labels: data.labels || [],
+              datasets: [
+                { label: 'Returns', data: data.returns, backgroundColor: '#198754' },
+                { label: 'Reservations', data: data.reservations, backgroundColor: '#0d6efd' }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: true }
+          });
+        }
+
+        const ctx2 = document.getElementById('finesChart');
+        if (ctx2) {
+          if (finesChartInstance) finesChartInstance.destroy();
+          finesChartInstance = new Chart(ctx2, {
+            type: 'line',
+            data: {
+              labels: data.labels || [],
+              datasets: [
+                { label: 'Fines (Rs)', data: data.fines, borderColor: '#dc3545', backgroundColor: 'rgba(220,53,69,0.1)', fill: true }
+              ]
+            },
+            options: { responsive: true, maintainAspectRatio: true }
+          });
+        }
+      }).catch(e => console.error(e));
+  });
+
+</script>
+{% endblock %}

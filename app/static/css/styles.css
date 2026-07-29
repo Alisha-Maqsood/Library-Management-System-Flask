@@ -1,0 +1,14 @@
+/* Simple custom styles for the LMS scaffold */
+/* Simple custom styles for the LMS scaffold */
+body {
+  background-color: #f4f6f9;
+}
+.card .display-6 {
+  font-size: 2.2rem;
+}
+.table td, .table th {
+  vertical-align: middle;
+}
+
+.card-stat { border-left: 6px solid rgba(0,0,0,0.06); }
+.small-muted { color: #6c757d; }

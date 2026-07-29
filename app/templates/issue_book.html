@@ -1,0 +1,90 @@
+{% extends 'base.html' %}
+{% block title %}Issue Book{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Issued Books</h3>
+  <!-- Button trigger modal -->
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#newIssueModal">New Issue</button>
+</div>
+
+<div class="card mb-4">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover" id="issuesTable">
+        <thead>
+          <tr>
+            <th>Book</th>
+            <th>Member</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+            <th>Status</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for it in issues %}
+          <tr>
+            <td>{{ it.book.title }}</td>
+            <td>{{ it.member.name }}</td>
+            <td>{{ it.issue_date.strftime('%Y-%m-%d') }}</td>
+            <td>{{ it.due_date.strftime('%Y-%m-%d') if it.due_date else '-' }}</td>
+            <td>{% if it.returned %}<span class="badge bg-success">Returned</span>{% else %}<span class="badge bg-warning text-dark">Issued</span>{% endif %}</td>
+            <td class="text-end">
+              {% if not it.returned %}
+              <form method="post" action="{{ url_for('issue_bp.return_book') }}" style="display:inline-block;">
+                <input type="hidden" name="issue_id" value="{{ it.id }}">
+                <button class="btn btn-sm btn-outline-success" onclick="return confirm('Mark as returned?')">Return</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- New Issue Modal -->
+<div class="modal fade" id="newIssueModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">New Issue</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <form method="post" action="{{ url_for('issue_bp.issue_book') }}">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-8">
+              <label class="form-label">Book</label>
+              <select class="form-select" name="book_id" required>
+                {% for book in books %}
+                <option value="{{ book.id }}">{{ book.title }} — {{ book.copies_available }} available</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Days</label>
+              <input type="number" class="form-control" name="days" value="14" min="1">
+            </div>
+            <div class="col-12">
+              <label class="form-label">Member</label>
+              <select class="form-select" name="member_id" required>
+                {% for m in members %}
+                <option value="{{ m.id }}">{{ m.name }} — {{ m.email or '' }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button class="btn btn-primary">Issue Book</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}

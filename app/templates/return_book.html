@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Return Book{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h3 class="mb-0">Return Books</h3>
+  <a class="btn btn-secondary" href="{{ url_for('dashboard_bp.dashboard') }}">Back to Dashboard</a>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-hover" id="returnsTable">
+        <thead>
+          <tr>
+            <th>Book</th>
+            <th>Member</th>
+            <th>Issue Date</th>
+            <th>Due Date</th>
+            <th>Days Late</th>
+            <th>Fine (Rs)</th>
+            <th class="text-end">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in issues %}
+          {% set i = item.issue %}
+          <tr>
+            <td>{{ i.book.title }}</td>
+            <td>{{ i.member.name }}</td>
+            <td>{{ i.issue_date.strftime('%Y-%m-%d') }}</td>
+            <td>{{ i.due_date.strftime('%Y-%m-%d') if i.due_date else '-' }}</td>
+            <td>{% if item.days_late and item.days_late > 0 %}{{ item.days_late }}{% else %}0{% endif %}</td>
+            <td>{% if item.fine and item.fine > 0 %}{{ '%.2f'|format(item.fine) }}{% else %}0.00{% endif %}</td>
+            <td class="text-end">
+              <form method="post" style="display:inline-block;">
+                <input type="hidden" name="issue_id" value="{{ i.id }}">
+                <button class="btn btn-sm btn-success">Return</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
